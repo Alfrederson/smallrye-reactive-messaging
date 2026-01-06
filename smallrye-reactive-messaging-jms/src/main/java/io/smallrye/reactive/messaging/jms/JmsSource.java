@@ -78,7 +78,7 @@ class JmsSource {
         this.publisher = new JmsPublisher(resourceHolder);
         this.context = Context.newInstance(((VertxInternal) vertx.getDelegate()).createEventLoopContext());
         source = Multi.createFrom().publisher(publisher)
-                .emitOn(context::runOnContext)
+                .emitOn(context::runOnContext, config.getMaxNumberOfMessages())
                 .<IncomingJmsMessage<?>> map(m -> new IncomingJmsMessage<>(m, executor, jsonMapping))
                 .onItem().invoke(this::incomingTrace)
                 .onFailure(t -> {
